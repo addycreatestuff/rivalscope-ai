@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RivalScope AI</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--line:#2e2e2e;--soft:#8f8f8f;--mono:"IBM Plex Mono",monospace}
+:root{color-scheme:dark;--line:#2e2e2e;--soft:#8f8f8f;--mono:"Open Sans",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{background:#000}
-body{margin:0;color:#f2f2f2;font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+body{margin:0;color:#f2f2f2;font:15px/1.6 "Open Sans",system-ui,sans-serif;min-height:100vh}
 #mesh{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #red-burn{position:fixed;inset:0;z-index:999;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(120,10,18,.06) 82%,rgba(185,16,24,.12) 100%);box-shadow:inset 0 0 90px rgba(170,15,24,.12),inset 0 0 24px rgba(255,40,40,.06)}
 main{position:relative;z-index:1;max-width:880px;margin:auto;padding:44px 18px 130px}
@@ -62,7 +62,7 @@ label{display:block;margin-top:14px;color:var(--soft);font:.78rem var(--mono);te
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:600px){.row2{grid-template-columns:1fr}}
 input,textarea,select{border-radius:10px}
-input,textarea{width:100%;margin-top:5px;padding:11px 13px;border:1px solid var(--line);background:#000;color:#fff;font:15px "IBM Plex Sans",sans-serif}
+input,textarea{width:100%;margin-top:5px;padding:11px 13px;border:1px solid var(--line);background:#000;color:#fff;font:15px "Open Sans",sans-serif}
 textarea{resize:none;overflow:hidden;min-height:48px;line-height:1.5}
 input[type=file]{padding:8px 10px;font-size:.82rem}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -97,11 +97,11 @@ summary{cursor:pointer;font:.78rem var(--mono);color:#bbb}
 .chip.done{background:#fff;color:#000;border-color:#fff}
 .fu-wrap{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .fu-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
-.fu-card{border:1px solid var(--line);border-radius:12px;background:#050505;padding:11px 14px;cursor:pointer;text-align:left;width:100%;margin:0;color:#fff;text-transform:none;letter-spacing:0;font-family:"IBM Plex Sans",sans-serif;transition:.18s}
+.fu-card{border:1px solid var(--line);border-radius:12px;background:#050505;padding:11px 14px;cursor:pointer;text-align:left;width:100%;margin:0;color:#fff;text-transform:none;letter-spacing:0;font-family:"Open Sans",sans-serif;transition:.18s}
 .fu-card:hover{border-color:#fff;background:#101010}
 .fu-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
-.fu-q{font:.88rem/1.4 "IBM Plex Sans",sans-serif;color:#fff;font-weight:600}
-.fu-why{font:.78rem/1.35 "IBM Plex Sans",sans-serif;color:var(--soft);margin-top:3px}
+.fu-q{font:.88rem/1.4 "Open Sans",sans-serif;color:#fff;font-weight:600}
+.fu-why{font:.78rem/1.35 "Open Sans",sans-serif;color:var(--soft);margin-top:3px}
 .fu-tip{font:.72rem/1.3 var(--mono);color:#cfcfcf;margin-top:5px;border-left:2px solid #666;padding-left:8px}
 .finding-card{border:1px solid var(--line);border-radius:12px;background:#000;padding:11px 14px;margin-top:8px}
 .finding-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
