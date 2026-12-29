@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+httpx
+trafilatura
+numpy
+python-dotenv
+langchain-core
+langchain-openai
+fpdf2
+python-docx

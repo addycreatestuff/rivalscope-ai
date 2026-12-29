@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RivalScope AI</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--line:#2e2e2e;--soft:#8f8f8f;--mono:"IBM Plex Mono",monospace}
+*{box-sizing:border-box}
+html{background:#000}
+body{margin:0;color:#f2f2f2;font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+#mesh{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main{max-width:880px;margin:auto;padding:44px 18px 130px}
+h1{font:500 clamp(1.8rem,7vw,3.4rem)/1.1 var(--mono);text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
+h2{font:500 .95rem var(--mono);text-transform:uppercase;letter-spacing:.14em;margin:0}
+h3{font:600 .92rem var(--mono);margin:0 0 6px;overflow-wrap:anywhere}
+section{background:#070707e6;border:1px solid var(--line);padding:22px;margin-top:16px;transition:.35s}
+section.stage:not(.focus){opacity:.5;transform:scale(.985)}
+section.stage:not(.focus)>.body{display:none}
+section.stage.open{cursor:pointer;opacity:.75}
+section.stage.focus{border-color:#fff;box-shadow:0 0 50px -18px #fff8}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.active-bar{margin-top:10px;padding:10px 14px;border:1px solid var(--line);background:#0c0c0ce6;font:.82rem var(--mono);color:#ddd;display:none}
+.active-bar.show{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px;max-height:280px;overflow-y:auto;padding-right:4px}
+.proj-card{border:1px solid var(--line);background:#000;padding:12px;display:flex;flex-direction:column;gap:6px;transition:.2s}
+.proj-card:hover{border-color:#888}
+.proj-card.active{border-color:#fff;box-shadow:0 0 0 1px #fff inset}
+.proj-title{font:600 .92rem var(--mono);color:#fff;overflow-wrap:anywhere}
+.proj-idea{font-size:.82rem;color:#bbb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.proj-meta{font:.72rem var(--mono);color:var(--soft)}
+.proj-actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.proj-actions button{margin:0;padding:6px 12px;font-size:.72rem}
+.tabs{display:flex;gap:8px;margin:16px 0 12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab-btn{margin:0;padding:7px 14px;font-size:.75rem;background:transparent;color:#bbb;border:1px solid var(--line)}
+.tab-btn.active{background:#fff;color:#000;border-color:#fff}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.crawl-opts{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);background:#000}
+.check-row{display:flex;align-items:center;gap:8px;margin:0;color:#ddd;font:.8rem var(--mono);text-transform:none;cursor:pointer}
+.check-row input{width:auto;margin:0}
+.inline-num{display:flex;align-items:center;gap:8px;margin:0;color:var(--soft);font:.76rem var(--mono);text-transform:uppercase}
+.inline-num select{background:#000;color:#fff;border:1px solid var(--line);padding:4px 8px;font:.8rem var(--mono)}
+.source-list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.src-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 12px;border:1px solid var(--line);background:#000}
+.src-info{min-width:0;flex:1;overflow-wrap:anywhere}
+.src-title{font:.86rem var(--mono);color:#fff}
+.src-sub{font:.74rem var(--mono);color:var(--soft);margin-top:3px}
+.badge{display:inline-block;padding:1px 6px;margin-right:6px;border:1px solid #555;font:.66rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#fff}
+.badge.rich{border-color:#fff;color:#000;background:#fff}
+.badge.ok{border-color:#aaa;color:#ddd}
+.badge.thin{border-color:#666;color:#999}
+.badge.err{border-color:#fff;color:#fff}
+.badge.csv{border-style:dashed}
+.badge.manual{border-style:dotted}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.ghost{background:transparent;color:#fff;border-color:var(--line)}
+button.ghost:hover{border-color:#fff}
+button.sm{margin:0;padding:6px 11px;font-size:.72rem}
+label{display:block;margin-top:14px;color:var(--soft);font:.78rem var(--mono);text-transform:uppercase}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.row2{grid-template-columns:1fr}}
+input,textarea,select{border-radius:0}
+input,textarea{width:100%;margin-top:5px;padding:11px;border:1px solid var(--line);background:#000;color:#fff;font:15px "IBM Plex Sans",sans-serif}
+input[type=file]{padding:8px;font-size:.82rem}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button{margin-top:16px;border:1px solid #fff;padding:11px 20px;background:#fff;color:#000;font:500 .82rem var(--mono);text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.pulse{animation:pulse .7s 2}
+@keyframes pulse{from{box-shadow:0 0 0 0 #fff}to{box-shadow:0 0 0 16px #fff0}}
+.reveal{animation:mask .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mask{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.sk{height:12px;margin-top:14px;background:linear-gradient(90deg,#151515 25%,#444 50%,#151515 75%) 0/200% 100%;animation:shine 1.2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+article{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+article p{margin:8px 0}a{color:#fff}.err{border-left:2px solid #fff;padding-left:10px}
+.ans-box{margin-top:18px;padding:16px;border:1px solid var(--line);background:#0b0b0b}
+.ans-box p{margin:0 0 10px}
+.ans-box p:last-child,.ans-box ul:last-child{margin-bottom:0}
+.ans-box ul{margin:6px 0 12px 18px;padding:0}
+.ans-box li{margin:5px 0}
+.cite{font:.75rem var(--mono);color:#fff;border:1px solid #555;padding:0 4px;margin:0 2px;vertical-align:super;line-height:1}
+.meta-badge{display:inline-block;margin-bottom:10px;padding:2px 8px;border:1px solid var(--line);font:.72rem var(--mono);color:var(--soft)}
+details{margin-top:6px}
+summary{cursor:pointer;font:.78rem var(--mono);color:#bbb}
+.src-full{white-space:pre-wrap;font-size:.86rem;color:#ccc;margin-top:8px;padding:10px;background:#000;border:1px solid var(--line)}
+.score-pill{font:.7rem var(--mono);color:var(--soft);margin-left:8px}
+.muted{color:var(--soft);font-size:.85rem}
+.divider-top{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.checklist-box{margin:12px 0 16px;padding:14px;border:1px solid var(--line);background:#000}
+.check-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.check-chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{margin:0;padding:5px 10px;font:.72rem var(--mono);border:1px solid var(--line);background:#0b0b0b;color:#bbb;text-transform:none;letter-spacing:0;cursor:pointer}
+.chip:hover{border-color:#fff;color:#fff}
+.chip.done{background:#fff;color:#000;border-color:#fff}
+.fu-wrap{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.fu-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.fu-card{border:1px solid var(--line);background:#050505;padding:11px 13px;cursor:pointer;text-align:left;width:100%;margin:0;color:#fff;text-transform:none;letter-spacing:0;font-family:"IBM Plex Sans",sans-serif;transition:.18s}
+.fu-card:hover{border-color:#fff;background:#101010}
+.fu-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.fu-q{font:.88rem/1.4 "IBM Plex Sans",sans-serif;color:#fff;font-weight:600}
+.fu-why{font:.78rem/1.35 "IBM Plex Sans",sans-serif;color:var(--soft);margin-top:3px}
+.fu-tip{font:.72rem/1.3 var(--mono);color:#cfcfcf;margin-top:5px;border-left:2px solid #666;padding-left:8px}
+.finding-card{border:1px solid var(--line);background:#000;padding:11px 13px;margin-top:8px}
+.finding-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.finding-q{font:.86rem var(--mono);color:#fff}
+.plan-box{margin-top:12px;padding:12px;border:1px solid var(--line);background:#000}
+.plan-step{font:.78rem var(--mono);padding:3px 0;color:#999}
+.plan-step.done{color:#fff}
+.plan-step.fail{color:#fff;text-decoration:line-through;opacity:.75}
+.bar-row{display:grid;grid-template-columns:92px 1fr 48px;gap:10px;align-items:center;margin:7px 0;font:.78rem var(--mono)}
+.bar-track{height:10px;background:#1a1a1a;border:1px solid var(--line)}
+.bar-fill{height:100%;background:#fff;transition:.35s}
+.bar-fill.neu{background:#888}
+.bar-fill.neg{background:#444}
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin:12px 0}
+.metric-card{border:1px solid var(--line);background:#000;padding:10px 12px}
+.metric-val{font:600 1.25rem var(--mono);color:#fff}
+.metric-lbl{font:.7rem var(--mono);color:var(--soft);text-transform:uppercase;margin-top:2px}
+table.fact-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:.84rem}
+table.fact-tbl th,table.fact-tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.fact-tbl th{font:.72rem var(--mono);text-transform:uppercase;color:var(--soft);background:#0b0b0b}
+.fu-card-wrap{display:flex;gap:8px;align-items:stretch}
+.fu-skip{margin:0;padding:0 10px;font:.7rem var(--mono);background:#000;color:var(--soft);border:1px solid var(--line);cursor:pointer}
+.fu-skip:hover{color:#fff;border-color:#fff}
+#pill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);margin:0;white-space:nowrap;border-radius:99px;box-shadow:0 8px 30px #000}
+</style>
+</head>
+<body>
+<canvas id="mesh" aria-hidden="true"></canvas>
+<main>
+<h1 class="reveal">RivalScope AI</h1>
+<p>Multi-source competitor research with cited evidence.</p>
+
+<section id="saved-panel">
+  <div class="panel-head">
+    <h2>Saved projects</h2>
+    <button type="button" id="new-proj" class="sm ghost">+ New project</button>
+  </div>
+  <div id="saved-list" class="saved-grid"><p class="muted">Loading saved projects…</p></div>
+</section>
+
+<div id="active-bar" class="active-bar">
+  <span id="active-label"></span>
+  <span id="active-stats" class="muted"></span>
+</div>
+
+<section id="s1" class="stage focus"><h2>1. Your idea</h2><div class="body">
+<form id="brief">
+<label>Project name<input name="name" required></label>
+<label>Business idea<textarea name="business_idea" rows="2" required></textarea></label>
+<div class="row2">
+  <label>Target customer<input name="target_customer" placeholder="e.g. Budget smartphone buyers in India"></label>
+  <label>Industry<input name="industry" placeholder="e.g. Consumer electronics / SaaS"></label>
+</div>
+<label>Location<input name="location" placeholder="e.g. India, US, Global"></label>
+<label>Competitor URLs, one per line (up to 5)<textarea name="urls" rows="3" required placeholder="https://example.com"></textarea></label>
+<div class="row-actions">
+  <button id="save-btn">Save project</button>
+  <button type="button" id="update-btn" class="ghost" style="display:none">Update project details</button>
+</div>
+<p class="err" role="alert"></p>
+</form></div></section>
+
+<section id="s2" class="stage">
+  <div class="panel-head">
+    <h2>2. Collect &amp; manage sources</h2>
+    <button type="button" id="goto-ask" class="sm ghost" style="display:none">Go to Compare &amp; Ask →</button>
+  </div>
+  <div class="body">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="web">Web Crawl</button>
+      <button type="button" class="tab-btn" data-tab="csv">Upload Reviews CSV</button>
+      <button type="button" class="tab-btn" data-tab="manual">Paste Text / Notes</button>
+    </div>
+
+    <div id="tab-web" class="tab-pane active">
+      <p class="muted">Fetches your competitor URLs, strips SEO/nav noise, respects <code>robots.txt</code>, and optionally discovers high-value subpages (pricing, features, FAQ, warranty, EMI).</p>
+      <div class="crawl-opts">
+        <label class="check-row">
+          <input type="checkbox" id="opt-discover" checked>
+          Auto-discover subpages (pricing, features, FAQ, policies)
+        </label>
+        <label class="inline-num">
+          Max pages / URL
+          <select id="opt-max-pages">
+            <option value="1">1 (seed only)</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="6">6</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+      </div>
+      <div class="row-actions">
+        <button type="button" id="run">Collect web sources</button>
+        <button type="button" id="run-full" class="ghost">Run Full Research Plan (7 steps)</button>
+      </div>
+      <div id="job-box" class="plan-box" style="display:none"></div>
+      <div id="log" aria-live="polite"></div>
+    </div>
+
+    <div id="tab-csv" class="tab-pane">
+      <p class="muted">Upload customer reviews CSV to analyze real pros, cons, ratings, and recurring complaints. Columns auto-detected: <code>review</code>, <code>rating</code>, <code>title</code>, <code>date</code>, <code>pros</code>, <code>cons</code>, <code>product</code>.</p>
+      <form id="csv-form">
+        <label>Source label (optional)<input name="source_label" placeholder="e.g. Amazon 1–3 star customer reviews"></label>
+        <label>Choose CSV file<input type="file" id="csv-file" accept=".csv,text/csv"></label>
+        <label>Or paste CSV content<textarea name="content" rows="4" placeholder="rating,title,review&#10;2,Slow delivery,Took 10 days to arrive..."></textarea></label>
+        <details style="margin-top:10px">
+          <summary>Custom column mapping (optional — if headers differ from review/rating/date)</summary>
+          <div class="row2" style="margin-top:8px">
+            <label>Review text column<input name="review_col" placeholder="e.g. comment"></label>
+            <label>Rating column<input name="rating_col" placeholder="e.g. stars"></label>
+          </div>
+          <div class="row2">
+            <label>Title column<input name="title_col" placeholder="e.g. headline"></label>
+            <label>Date column<input name="date_col" placeholder="e.g. created_at"></label>
+          </div>
+        </details>
+        <button id="csv-btn">Import &amp; analyze reviews CSV</button>
+        <p class="err" id="csv-err" role="alert"></p>
+      </form>
+    </div>
+
+    <div id="tab-manual" class="tab-pane">
+      <p class="muted">Bypass JS-heavy or bot-protected sites (like Amazon) by pasting pricing tables, product specs, FAQ text, or PDF excerpts directly.</p>
+      <form id="text-form">
+        <div class="row2">
+          <label>Source label<input name="label" required placeholder="e.g. Competitor X Pricing Page"></label>
+          <label>Source URL (optional)<input name="url" placeholder="https://example.com/pricing"></label>
+        </div>
+        <label>Paste text<textarea name="text" rows="5" required placeholder="Paste pricing, features, policies, or notes here…"></textarea></label>
+        <button id="text-btn">Add pasted source</button>
+        <p class="err" id="text-err" role="alert"></p>
+      </form>
+    </div>
+
+    <div class="divider-top">
+      <div class="panel-head">
+        <h3>Indexed sources</h3>
+        <span id="sources-summary" class="proj-meta"></span>
+      </div>
+      <div id="sources-list" class="source-list"><p class="muted">No sources indexed yet.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="s3" class="stage">
+  <div class="panel-head">
+    <h2>3. Compare and ask</h2>
+    <div id="export-controls" class="row-actions" style="display:none">
+      <select id="export-format" aria-label="Report format" style="background:#000;color:#fff;border:1px solid var(--line);padding:6px 10px;font:.72rem var(--mono)">
+        <option value="pdf">PDF (.pdf)</option>
+        <option value="docx">Word (.docx)</option>
+        <option value="md">Markdown (.md)</option>
+      </select>
+      <button type="button" id="export-btn" class="sm ghost">Download Report</button>
+    </div>
+  </div>
+  <div class="body">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn s3-tab active" data-s3="chat">Ask &amp; Report Guide</button>
+      <button type="button" class="tab-btn s3-tab" data-s3="facts">Structured Facts</button>
+      <button type="button" class="tab-btn s3-tab" data-s3="reviews">Review Sentiment</button>
+      <button type="button" class="tab-btn s3-tab" data-s3="metrics">Metrics &amp; Activity</button>
+    </div>
+
+    <div id="s3-chat" class="tab-pane s3-pane active">
+      <div id="checklist-box" class="checklist-box" style="display:none">
+        <div class="check-head">
+          <span id="checklist-title" class="src-title">Report readiness</span>
+          <span class="proj-meta">Click any missing topic to research it</span>
+        </div>
+        <div id="checklist-chips" class="check-chips"></div>
+      </div>
+
+      <details id="raw-report-det" open>
+        <summary>Quick excerpt snapshot across sources</summary>
+        <div id="report"></div>
+      </details>
+
+      <form id="ask" class="divider-top">
+        <label>Ask a specific question<input name="q" required placeholder="Compare pricing, FAQs, good vs bad reviews, and product improvements"></label>
+        <div class="row-actions">
+          <button>Ask</button>
+          <span id="cache-stats" class="proj-meta" style="margin-top:16px"></span>
+          <button type="button" id="clear-cache-btn" class="sm ghost" style="display:none;margin-top:16px">Clear cache</button>
+        </div>
+      </form>
+      <div id="answer" aria-live="polite"></div>
+
+      <div id="followups-wrap" class="fu-wrap" style="display:none">
+        <div class="panel-head">
+          <h3>Suggested follow-up questions</h3>
+          <span class="proj-meta">Leads toward a complete competitor report</span>
+        </div>
+        <div id="followups-list" class="fu-grid"></div>
+      </div>
+
+      <div id="findings-wrap" class="divider-top" style="display:none">
+        <div class="panel-head">
+          <h3>Saved report findings</h3>
+          <span id="findings-count" class="proj-meta"></span>
+        </div>
+        <div id="findings-list"></div>
+      </div>
+    </div>
+
+    <div id="s3-facts" class="tab-pane s3-pane">
+      <div class="panel-head">
+        <h3>Structured Competitor Facts</h3>
+        <button type="button" id="extract-facts-btn" class="sm">Extract facts now</button>
+      </div>
+      <p class="muted">Verified facts extracted with verbatim evidence quotes, canonical source URLs, and confidence levels (<code>high</code> / <code>medium</code> / <code>low</code>).</p>
+      <div id="facts-box"><p class="muted">No structured facts yet.</p></div>
+    </div>
+
+    <div id="s3-reviews" class="tab-pane s3-pane">
+      <h3>Customer Review Sentiment &amp; Topic Analysis</h3>
+      <p class="muted">Derived strictly from uploaded review CSV datasets.</p>
+      <div id="reviews-box"><p class="muted">Upload a review CSV in Step 2 to see sentiment and theme analysis.</p></div>
+    </div>
+
+    <div id="s3-metrics" class="tab-pane s3-pane">
+      <div class="panel-head">
+        <h3>Observability, Cache &amp; Metrics</h3>
+        <button type="button" id="refresh-metrics-btn" class="sm ghost">Refresh</button>
+      </div>
+      <div id="metrics-box"></div>
+      <h3 style="margin-top:16px">Recent AI &amp; Retrieval Trace</h3>
+      <div id="activity-box"></div>
+    </div>
+  </div>
+</section>
+</main>
+<button id="pill"></button>
+
+<script>
+const $ = s => document.querySelector(s);
+const LAST_PID_KEY = "marketscout_last_pid";
+let pid = null, reached = 1, current = 1, savedProjects = [], currentSources = [];
+const tips = {1:["Tap to describe your idea","#brief input"],2:["Tap to collect sources","#run"],3:["Tap to ask a question","#ask input"]};
+
+function focusStage(n){
+  current = n; reached = Math.max(reached, n);
+  for (let i = 1; i <= 3; i++){
+    const s = $("#s"+i);
+    s.classList.toggle("focus", i === n);
+    s.classList.toggle("open", i !== n && i <= reached);
+  }
+  $("#pill").textContent = tips[n][0];
+}
+for (let i = 1; i <= 3; i++){
+  $("#s"+i).onclick = e => {
+    if (e.target.closest("button,input,textarea,select,form,a,summary,details,label")) return;
+    if (i !== current && i <= reached) focusStage(i);
+  };
+}
+document.querySelectorAll(".tab-btn:not(.s3-tab)").forEach(btn => {
+  btn.onclick = () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn:not(.s3-tab)").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab-pane:not(.s3-pane)").forEach(p => p.classList.toggle("active", p.id === "tab-" + target));
+  };
+});
+document.querySelectorAll(".s3-tab").forEach(btn => {
+  btn.onclick = () => {
+    const target = btn.dataset.s3;
+    document.querySelectorAll(".s3-tab").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".s3-pane").forEach(p => p.classList.toggle("active", p.id === "s3-" + target));
+    if (target === "facts") refreshFacts();
+    if (target === "reviews") refreshReviews();
+    if (target === "metrics") refreshMetrics();
+  };
+});
+$("#goto-ask").onclick = async () => {
+  if (!pid) return;
+  reached = 3;
+  focusStage(3);
+  await Promise.all([showReport(), refreshSuggestionsAndFindings()]);
+  $("#s3").scrollIntoView({behavior:"smooth", block:"start"});
+};
+$("#pill").onclick = () => {
+  const el = $(tips[current][1]);
+  el.scrollIntoView({behavior:"smooth",block:"center"});
+  el.focus({preventScroll:true});
+  el.classList.add("pulse");
+  setTimeout(() => el.classList.remove("pulse"), 1500);
+};
+
+function add(parent, tag, text, cls){
+  const el = document.createElement(tag);
+  if (text !== undefined && text !== null) el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function link(parent, url, text){
+  if (/^https?:\/\//i.test(url)){
+    const a = add(parent, "a", text);
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  return add(parent, "span", text);
+}
+const skeleton = box => { box.replaceChildren(); [90,70,80,55].forEach(w => add(box,"div","","sk").style.width = w+"%"); };
+
+function appendRichText(parent, text){
+  const re = /(\*\*[^*]+\*\*|\[\d+\])/g;
+  let last = 0, m;
+  while ((m = re.exec(text)) !== null){
+    if (m.index > last) parent.append(document.createTextNode(text.slice(last, m.index)));
+    const tok = m[0];
+    if (tok.startsWith("**")) add(parent, "strong", tok.slice(2, -2));
+    else add(parent, "span", tok, "cite");
+    last = re.lastIndex;
+  }
+  if (last < text.length) parent.append(document.createTextNode(text.slice(last)));
+}
+
+function renderAnswer(container, text){
+  const box = add(container, "div", "", "ans-box reveal");
+  const lines = (text || "").split(/\r?\n/);
+  let ul = null;
+  for (const raw of lines){
+    const line = raw.trim();
+    if (!line){ ul = null; continue; }
+    const bullet = line.match(/^[-*•]\s+(.*)$/);
+    const num = line.match(/^\d+\.\s+(.*)$/);
+    if (bullet || num){
+      if (!ul) ul = add(box, "ul");
+      const li = add(ul, "li");
+      appendRichText(li, (bullet || num)[1]);
+    } else {
+      ul = null;
+      const p = add(box, "p");
+      appendRichText(p, line);
+    }
+  }
+}
+
+async function api(path, body, method = "POST"){
+  const r = await fetch(path, {
+    method,
+    headers: body ? {"Content-Type":"application/json"} : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok){
+    const e = await r.json().catch(() => ({}));
+    throw new Error(Array.isArray(e.detail) ? e.detail.map(d => d.loc.at(-1)+": "+d.msg).join("; ") : e.detail || "Request failed. Check the VS Code terminal.");
+  }
+  return (r.headers.get("content-type") || "").includes("json") ? r.json() : r.text();
+}
+async function confirmPulse(btn, text){
+  const old = btn.textContent; btn.textContent = text; btn.classList.add("pulse");
+  await new Promise(f => setTimeout(f, 900));
+  btn.textContent = old; btn.classList.remove("pulse");
+}
+
+function setActiveBar(proj){
+  const bar = $("#active-bar");
+  if (!proj){ bar.classList.remove("show"); $("#update-btn").style.display = "none"; return; }
+  bar.classList.add("show");
+  $("#active-label").textContent = `Active: ${proj.name}`;
+  const srcCount = proj.sources_count ?? (proj.sources ? proj.sources.length : 0);
+  const chunks = proj.chunks_count ?? 0;
+  const rv = proj.research_version ? `v${proj.research_version} · ` : "";
+  $("#active-stats").textContent = `${rv}${srcCount} source${srcCount===1?"":"s"} · ${chunks} chunks indexed`;
+  $("#update-btn").style.display = "inline-block";
+}
+
+function renderSavedProjects(){
+  const box = $("#saved-list");
+  box.replaceChildren();
+  if (!savedProjects.length){
+    add(box, "p", "No saved projects yet. Create one below.", "muted");
+    return;
+  }
+  for (const p of savedProjects){
+    const card = add(box, "div", "", "proj-card" + (p.id === pid ? " active" : ""));
+    add(card, "div", p.name, "proj-title");
+    add(card, "div", p.business_idea, "proj-idea");
+    const sc = p.sources_count ?? 0;
+    const status = p.chunks_count > 0 ? `${sc} src · ${p.chunks_count} chunks` : "Not collected yet";
+    add(card, "div", `${(p.competitor_urls || []).length} URL${(p.competitor_urls || []).length===1?"":"s"} · ${status}`, "proj-meta");
+    const actions = add(card, "div", "", "proj-actions");
+    const openBtn = add(actions, "button", p.id === pid ? "Opened" : "Open", p.id === pid ? "" : "ghost");
+    openBtn.type = "button";
+    openBtn.onclick = () => openProject(p.id);
+    const delBtn = add(actions, "button", "Delete", "ghost");
+    delBtn.type = "button";
+    delBtn.onclick = () => removeProject(p.id, p.name);
+  }
+}
+
+function renderSourcesList(){
+  const box = $("#sources-list");
+  const sum = $("#sources-summary");
+  const gotoBtn = $("#goto-ask");
+  box.replaceChildren();
+  const totalChunks = currentSources.reduce((acc, s) => acc + (s.chunks_count || 0), 0);
+  sum.textContent = currentSources.length ? `${currentSources.length} source${currentSources.length===1?"":"s"} · ${totalChunks} chunks` : "";
+  gotoBtn.style.display = totalChunks > 0 ? "inline-block" : "none";
+
+  if (!currentSources.length){
+    add(box, "p", "No sources indexed yet. Crawl a website, upload a review CSV, or paste text above.", "muted");
+    return;
+  }
+
+  for (const s of currentSources){
+    const row = add(box, "div", "", "src-row reveal");
+    const info = add(row, "div", "", "src-info");
+    const head = add(info, "div");
+    add(head, "span", s.source_type || "web", "badge " + (s.source_type || "web"));
+    if (s.quality) add(head, "span", s.quality, "badge " + s.quality);
+    link(head, s.url, s.label || s.url);
+
+    const bits = [];
+    if (s.word_count != null) bits.push(`${s.word_count} words`);
+    bits.push(`${s.chunks_count} chunks`);
+    if (s.meta && s.meta.rows_parsed) bits.push(`${s.meta.rows_parsed} rows`);
+    if (s.meta && s.meta.avg_rating != null) bits.push(`avg rating ${s.meta.avg_rating}`);
+    if (s.meta && s.meta.discovered_from) bits.push(`discovered from ${s.meta.discovered_from}`);
+    add(info, "div", bits.join(" · "), "src-sub");
+
+    const del = add(row, "button", "Remove", "sm ghost");
+    del.type = "button";
+    del.onclick = () => removeSource(s.id, s.label || s.url);
+  }
+}
+
+async function refreshProjects(){
+  try {
+    savedProjects = await api("/projects", null, "GET");
+    renderSavedProjects();
+  } catch (x) {
+    $("#saved-list").replaceChildren();
+    add($("#saved-list"), "p", "Could not load saved projects: " + x.message, "err");
+  }
+}
+
+async function refreshSources(){
+  if (!pid){ currentSources = []; renderSourcesList(); return; }
+  try {
+    currentSources = await api(`/projects/${pid}/sources`, null, "GET");
+    renderSourcesList();
+    const totalChunks = currentSources.reduce((acc, s) => acc + (s.chunks_count || 0), 0);
+    const p = savedProjects.find(x => x.id === pid);
+    if (p){
+      p.chunks_count = totalChunks;
+      p.sources_count = currentSources.length;
+      setActiveBar(p);
+      renderSavedProjects();
+    }
+  } catch (x) {
+    $("#sources-list").replaceChildren();
+    add($("#sources-list"), "p", x.message, "err");
+  }
+}
+
+async function removeSource(sid, label){
+  if (!confirm(`Remove source "${label}"?`)) return;
+  try {
+    await api(`/projects/${pid}/sources/${encodeURIComponent(sid)}`, null, "DELETE");
+    await refreshSources();
+    await refreshProjects();
+    if (current === 3) await showReport();
+  } catch (x) { alert(x.message); }
+}
+
+function fillForm(p){
+  const f = $("#brief");
+  f.name.value = p.name || "";
+  f.business_idea.value = p.business_idea || "";
+  f.target_customer.value = p.target_customer || "";
+  f.industry.value = p.industry || "";
+  f.location.value = p.location || "";
+  f.urls.value = (p.competitor_urls || []).join("\n");
+}
+
+async function openProject(id, silent = false){
+  try {
+    const p = await api(`/projects/${id}`, null, "GET");
+    pid = p.id;
+    localStorage.setItem(LAST_PID_KEY, pid);
+    fillForm(p);
+    currentSources = p.sources || [];
+    setActiveBar(p);
+    renderSavedProjects();
+    renderSourcesList();
+    $("#answer").replaceChildren();
+    $("#log").replaceChildren();
+    if (p.chunks_count > 0){
+      reached = 3;
+      focusStage(3);
+      await Promise.all([showReport(), refreshSuggestionsAndFindings(), refreshFacts(), refreshReviews(), refreshMetrics()]);
+    } else {
+      reached = 2;
+      $("#report").replaceChildren();
+      $("#checklist-box").style.display = "none";
+      $("#followups-wrap").style.display = "none";
+      $("#findings-wrap").style.display = "none";
+      $("#export-controls").style.display = "none";
+      focusStage(2);
+    }
+    if (!silent) $("#s" + current).scrollIntoView({behavior:"smooth", block:"start"});
+  } catch (x) {
+    if (!silent) alert(x.message);
+    localStorage.removeItem(LAST_PID_KEY);
+  }
+}
+
+async function removeProject(id, name){
+  if (!confirm(`Delete project "${name}" and all its collected sources?`)) return;
+  try {
+    await api(`/projects/${id}`, null, "DELETE");
+    if (pid === id){
+      pid = null;
+      currentSources = [];
+      localStorage.removeItem(LAST_PID_KEY);
+      $("#brief").reset();
+      $("#log").replaceChildren();
+      $("#report").replaceChildren();
+      $("#answer").replaceChildren();
+      renderSourcesList();
+      setActiveBar(null);
+      $("#checklist-box").style.display = "none";
+      $("#followups-wrap").style.display = "none";
+      $("#findings-wrap").style.display = "none";
+      $("#export-controls").style.display = "none";
+      renderCacheStats({entries: 0, api_calls_saved: 0});
+      reached = 1;
+      focusStage(1);
+    }
+    await refreshProjects();
+  } catch (x) { alert(x.message); }
+}
+
+$("#new-proj").onclick = () => {
+  pid = null;
+  currentSources = [];
+  localStorage.removeItem(LAST_PID_KEY);
+  $("#brief").reset();
+  $("#log").replaceChildren();
+  $("#report").replaceChildren();
+  $("#answer").replaceChildren();
+  renderSourcesList();
+  setActiveBar(null);
+  $("#checklist-box").style.display = "none";
+  $("#followups-wrap").style.display = "none";
+  $("#findings-wrap").style.display = "none";
+  $("#export-controls").style.display = "none";
+  renderCacheStats({entries: 0, api_calls_saved: 0});
+  reached = 1;
+  renderSavedProjects();
+  focusStage(1);
+  $("#brief input").focus();
+};
+
+$("#brief").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, btn = $("#save-btn"), err = f.querySelector(".err");
+  const d = Object.fromEntries(new FormData(f));
+  d.competitor_urls = d.urls.split("\n").map(u => u.trim()).filter(Boolean); delete d.urls;
+  btn.disabled = true; err.textContent = "";
+  try {
+    pid = (await api("/projects", d)).id;
+    currentSources = [];
+    localStorage.setItem(LAST_PID_KEY, pid);
+    reached = 1; ["#log","#report","#answer"].forEach(s => $(s).replaceChildren());
+    renderSourcesList();
+    await refreshProjects();
+    setActiveBar({...d, id: pid, chunks_count: 0, sources_count: 0});
+    await confirmPulse(btn, "Project saved ✓");
+    focusStage(2);
+  } catch (x) { err.textContent = x.message; }
+  btn.disabled = false;
+};
+
+$("#run").onclick = async e => {
+  if (!pid) return;
+  const btn = e.target, log = $("#log");
+  btn.disabled = true; skeleton(log);
+  try {
+    const opts = {
+      discover_subpages: $("#opt-discover").checked,
+      max_pages_per_url: parseInt($("#opt-max-pages").value, 10),
+    };
+    const rows = await api(`/projects/${pid}/collect`, opts);
+    log.replaceChildren();
+    rows.forEach(r => {
+      const p = add(log, "p", "", r.error ? "reveal err" : "reveal");
+      add(p, "span", r.source_type || "web", "badge " + (r.error ? "err" : (r.quality || "ok")));
+      if (r.status === "completed"){
+        p.append(`✓ ${r.url} — ${r.word_count} words · ${r.chunks} chunks (${r.quality})`);
+      } else {
+        p.append(`✕ ${r.url}: ${r.error}`);
+      }
+    });
+    await refreshProjects();
+    await refreshSources();
+    if (!rows.some(r => r.status === "completed")){
+      throw new Error("No web pages could be collected. Try the Upload Reviews CSV or Paste Text tabs above.");
+    }
+    await confirmPulse(btn, "Web sources collected ✓");
+  } catch (x) {
+    log.querySelectorAll(".sk").forEach(s => s.remove());
+    add(log, "p", x.message, "err");
+  }
+  btn.disabled = false;
+};
+
+$("#run-full").onclick = async e => {
+  if (!pid) return;
+  const btn = e.target, jbox = $("#job-box"), log = $("#log");
+  btn.disabled = true;
+  jbox.style.display = "block";
+  jbox.replaceChildren();
+  add(jbox, "div", "Running 7-step research pipeline…", "src-title");
+  try {
+    const opts = {
+      discover_subpages: $("#opt-discover").checked,
+      max_pages_per_url: parseInt($("#opt-max-pages").value, 10),
+    };
+    const job = await api(`/projects/${pid}/run`, opts);
+    renderJob(job);
+    if (job.collection_log){
+      log.replaceChildren();
+      job.collection_log.forEach(r => {
+        const p = add(log, "p", "", r.error ? "reveal err" : "reveal");
+        add(p, "span", r.source_type || "web", "badge " + (r.error ? "err" : (r.quality || "ok")));
+        p.append(r.status === "completed" ? `✓ ${r.url} — ${r.word_count}w · ${r.chunks} chunks` : `✕ ${r.url}: ${r.error}`);
+      });
+    }
+    await refreshProjects();
+    await refreshSources();
+    await Promise.all([refreshFacts(), refreshReviews(), refreshMetrics()]);
+    await confirmPulse(btn, `Pipeline: ${job.state}`);
+  } catch (x) {
+    add(jbox, "p", x.message, "err");
+  }
+  btn.disabled = false;
+};
+
+function renderJob(job){
+  const jbox = $("#job-box");
+  if (!job){ jbox.style.display = "none"; return; }
+  jbox.style.display = "block";
+  jbox.replaceChildren();
+  const head = add(jbox, "div", "", "panel-head");
+  add(head, "span", `Job state: ${job.state}`, "src-title");
+  add(head, "span", job.facts_extracted != null ? `${job.facts_extracted} facts · ${job.reviews_analyzed || 0} reviews` : "", "proj-meta");
+  const doneSet = new Set(job.completed_tasks || []);
+  for (const step of (job.plan || [])){
+    const isDone = doneSet.has(step);
+    add(jbox, "div", (isDone ? "✓ " : "○ ") + step, "plan-step" + (isDone ? " done" : ""));
+  }
+  if (job.failed_tasks && job.failed_tasks.length){
+    add(jbox, "div", `${job.failed_tasks.length} URL(s) failed while remaining tasks completed.`, "fu-tip");
+  }
+  if (job.error_message) add(jbox, "p", job.error_message, "err");
+}
+
+$("#update-btn").onclick = async () => {
+  if (!pid) return;
+  const f = $("#brief"), btn = $("#update-btn"), err = f.querySelector(".err");
+  const d = Object.fromEntries(new FormData(f));
+  d.competitor_urls = d.urls.split("\n").map(u => u.trim()).filter(Boolean); delete d.urls;
+  btn.disabled = true; err.textContent = "";
+  try {
+    const updated = await api(`/projects/${pid}`, d, "PATCH");
+    await refreshProjects();
+    setActiveBar({...updated, sources_count: currentSources.length, chunks_count: currentSources.reduce((a,s)=>a+(s.chunks_count||0),0)});
+    await confirmPulse(btn, "Updated ✓");
+  } catch (x) { err.textContent = x.message; }
+  btn.disabled = false;
+};
+
+$("#csv-file").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  $("#csv-form").content.value = text;
+};
+
+$("#csv-form").onsubmit = async e => {
+  e.preventDefault();
+  if (!pid) return;
+  const f = e.target, btn = $("#csv-btn"), err = $("#csv-err");
+  const file = $("#csv-file").files[0];
+  const content = f.content.value.trim();
+  err.textContent = "";
+  if (!content){ err.textContent = "Please choose a CSV file or paste CSV content."; return; }
+  btn.disabled = true;
+  try {
+    const column_map = {};
+    for (const k of ["review_col","rating_col","title_col","date_col"]){
+      const v = (f[k].value || "").trim();
+      if (v) column_map[k] = v;
+    }
+    const res = await api(`/projects/${pid}/sources/csv`, {
+      filename: file ? file.name : "reviews.csv",
+      source_label: f.source_label.value.trim(),
+      content,
+      column_map: Object.keys(column_map).length ? column_map : null,
+    });
+    f.reset();
+    await refreshProjects();
+    await refreshSources();
+    await refreshReviews();
+    await confirmPulse(btn, `Analyzed ${res.meta.rows_parsed} reviews ✓`);
+  } catch (x) { err.textContent = x.message; }
+  btn.disabled = false;
+};
+
+$("#text-form").onsubmit = async e => {
+  e.preventDefault();
+  if (!pid) return;
+  const f = e.target, btn = $("#text-btn"), err = $("#text-err");
+  err.textContent = "";
+  btn.disabled = true;
+  try {
+    const res = await api(`/projects/${pid}/sources/text`, {
+      label: f.label.value.trim(),
+      url: f.url.value.trim(),
+      text: f.text.value,
+    });
+    f.reset();
+    await refreshProjects();
+    await refreshSources();
+    await confirmPulse(btn, `Added ${res.chunks_count} chunks ✓`);
+  } catch (x) { err.textContent = x.message; }
+  btn.disabled = false;
+};
+
+async function showReport(){
+  const box = $("#report"); skeleton(box);
+  try {
+    const md = await api(`/projects/${pid}/report`, null, "GET");
+    box.replaceChildren();
+    md.split(/^## /m).slice(1).forEach((part, i) => {
+      const [url, ...lines] = part.split("\n");
+      const card = add(box, "article", "", "reveal"); card.style.animationDelay = i*.08+"s";
+      link(add(card, "h3"), url, url);
+      lines.forEach(line => {
+        const m = line.match(/^\*\*(.+?):\*\* (.*?)(?: \[source\]\(.*\))?$/);
+        if (m){ const p = add(card, "p"); add(p, "strong", m[1]+": "); p.append(m[2]); }
+      });
+    });
+    add(box, "p", "Excerpts are matched automatically across web pages, CSV reviews, and pasted notes.", "muted");
+  } catch (x) { box.replaceChildren(); add(box, "p", x.message, "err"); }
+}
+
+function renderCoverage(cov){
+  const box = $("#checklist-box");
+  const chips = $("#checklist-chips");
+  const exp = $("#export-controls");
+  if (!cov || !pid){ box.style.display = "none"; exp.style.display = "none"; return; }
+  box.style.display = "block";
+  exp.style.display = "flex";
+  $("#checklist-title").textContent = `Report readiness: ${cov.covered_count} / ${cov.total_count} sections covered`;
+  chips.replaceChildren();
+  for (const item of cov.checklist){
+    const btn = add(chips, "button", (item.covered ? "✓ " : "○ ") + item.label, "chip" + (item.covered ? " done" : ""));
+    btn.type = "button";
+    btn.title = item.why || item.question;
+    btn.onclick = () => runSuggestedQuestion(item.question);
+  }
+}
+
+function renderFollowUps(list){
+  const wrap = $("#followups-wrap");
+  const box = $("#followups-list");
+  box.replaceChildren();
+  if (!list || !list.length){ wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  for (const fu of list){
+    const wrapRow = add(box, "div", "", "fu-card-wrap reveal");
+    const btn = add(wrapRow, "button", "", "fu-card");
+    btn.type = "button";
+    const top = add(btn, "div", "", "fu-top");
+    add(top, "span", fu.label || fu.category || "follow-up", "badge ok");
+    add(top, "span", fu.source === "llm" ? "AI-tailored" : "report guide", "badge thin");
+    add(btn, "div", fu.question, "fu-q");
+    if (fu.why) add(btn, "div", fu.why, "fu-why");
+    if (fu.tip) add(btn, "div", "Tip: " + fu.tip, "fu-tip");
+    btn.onclick = () => runSuggestedQuestion(fu.question);
+    const skipBtn = add(wrapRow, "button", "Skip", "fu-skip");
+    skipBtn.type = "button";
+    skipBtn.title = "Skip this follow-up question";
+    skipBtn.onclick = async () => {
+      try {
+        const res = await api(`/projects/${pid}/follow-up/skip`, {category: fu.category || "general", question: fu.question});
+        renderCoverage(res.coverage);
+        renderFollowUps(res.follow_ups);
+      } catch (x) { alert(x.message); }
+    };
+  }
+}
+
+function renderFindings(findings){
+  const wrap = $("#findings-wrap");
+  const box = $("#findings-list");
+  const cnt = $("#findings-count");
+  box.replaceChildren();
+  if (!findings || !findings.length){ wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  cnt.textContent = `${findings.length} saved`;
+  for (const f of findings){
+    const card = add(box, "div", "", "finding-card reveal");
+    const head = add(card, "div", "", "finding-head");
+    const left = add(head, "div");
+    add(left, "span", (f.category || "general").replace("_", " "), "badge ok");
+    add(left, "span", f.question, "finding-q");
+    const del = add(head, "button", "Remove", "sm ghost");
+    del.type = "button";
+    del.onclick = async () => {
+      if (!confirm("Remove this finding from the saved report?")) return;
+      try {
+        await api(`/projects/${pid}/findings/${f.id}`, null, "DELETE");
+        await refreshSuggestionsAndFindings();
+      } catch (x) { alert(x.message); }
+    };
+    const det = add(card, "details");
+    add(det, "summary", "View saved answer & sources");
+    renderAnswer(det, f.answer);
+  }
+}
+
+function renderCacheStats(cache){
+  const el = $("#cache-stats");
+  const clr = $("#clear-cache-btn");
+  if (!cache || !cache.entries){
+    el.textContent = "";
+    clr.style.display = "none";
+    return;
+  }
+  el.textContent = `cache: ${cache.entries} saved · ${cache.api_calls_saved} API call${cache.api_calls_saved===1?"":"s"} saved`;
+  clr.style.display = "inline-block";
+}
+
+$("#clear-cache-btn").onclick = async () => {
+  if (!pid || !confirm("Clear all cached answers for this project?")) return;
+  try {
+    await api(`/projects/${pid}/cache`, null, "DELETE");
+    renderCacheStats({entries: 0, api_calls_saved: 0});
+  } catch (x) { alert(x.message); }
+};
+
+async function refreshSuggestionsAndFindings(){
+  if (!pid) return;
+  try {
+    const [sug, finds] = await Promise.all([
+      api(`/projects/${pid}/suggestions`, null, "GET"),
+      api(`/projects/${pid}/findings`, null, "GET"),
+    ]);
+    renderCoverage(sug.coverage);
+    renderFollowUps(sug.follow_ups);
+    renderFindings(finds);
+    renderCacheStats(sug.cache);
+  } catch (x) {
+    console.warn("Could not load suggestions/findings:", x);
+  }
+}
+
+function runSuggestedQuestion(q){
+  const form = $("#ask");
+  form.q.value = q;
+  form.scrollIntoView({behavior:"smooth", block:"center"});
+  form.requestSubmit();
+}
+
+$("#export-btn").onclick = () => {
+  if (!pid) return;
+  const fmt = $("#export-format").value || "pdf";
+  window.open(`/projects/${pid}/export?format=${encodeURIComponent(fmt)}`, "_blank");
+};
+
+async function submitQuestion(qText, forceRefresh = false){
+  if (!pid || !qText) return;
+  const btn = $("#ask").querySelector("button"), box = $("#answer");
+  btn.disabled = true; skeleton(box);
+  try {
+    const res = await api(`/projects/${pid}/ask`, {question: qText, force_refresh: forceRefresh});
+    box.replaceChildren();
+    const metaRow = add(box, "div", "", "row-actions");
+    if (res.model) add(metaRow, "span", `model: ${res.model}`, "meta-badge");
+    if (res.category) add(metaRow, "span", `section: ${res.category.replace("_", " ")}`, "meta-badge");
+    if (res.cached){
+      const when = res.cached_at ? new Date(res.cached_at).toLocaleString() : "";
+      add(metaRow, "span", `CACHED · 0 API credits${when ? " (" + when + ")" : ""}`, "badge rich");
+      const refBtn = add(metaRow, "button", "↻ Re-ask fresh", "sm ghost");
+      refBtn.type = "button";
+      refBtn.style.marginBottom = "10px";
+      refBtn.onclick = () => submitQuestion(qText, true);
+    }
+    if (res.citation_report){
+      const cr = res.citation_report;
+      add(metaRow, "span", `citations: ${cr.status} (${Math.round((cr.citation_accuracy||0)*100)}%)`, "meta-badge");
+    }
+    renderAnswer(box, res.answer);
+    if (res.ok){
+      const fb = add(box, "div", "", "row-actions");
+      fb.style.marginTop = "8px";
+      const up = add(fb, "button", "👍 Helpful", "sm ghost"); up.type = "button";
+      const dn = add(fb, "button", "👎 Needs work", "sm ghost"); dn.type = "button";
+      const sendFb = async (rating, b) => {
+        try {
+          await api(`/projects/${pid}/feedback`, {finding_id: res.finding_id, rating, comment: ""});
+          await confirmPulse(b, "Saved ✓");
+        } catch (x) { alert(x.message); }
+      };
+      up.onclick = () => sendFb(1, up);
+      dn.onclick = () => sendFb(-1, dn);
+    }
+    res.sources.forEach((s, i) => {
+      const card = add(box, "article", "", "reveal");
+      const head = add(card, "div");
+      add(head, "span", s.source_type || "web", "badge " + (s.source_type || "web"));
+      link(head, s.url, `[${i+1}] ${s.label || s.url}`);
+      if (s.score !== undefined){
+        add(head, "span", `match ${s.score} (sem ${s.vec_score} · kw ${s.lex_score})`, "score-pill");
+      }
+      const det = add(card, "details");
+      add(det, "summary", s.text.slice(0, 180) + (s.text.length > 180 ? "… (click to expand)" : ""));
+      add(det, "div", s.text, "src-full");
+    });
+    if (res.coverage) renderCoverage(res.coverage);
+    if (res.follow_ups) renderFollowUps(res.follow_ups);
+    if (res.cache) renderCacheStats(res.cache);
+    const finds = await api(`/projects/${pid}/findings`, null, "GET");
+    renderFindings(finds);
+    $("#raw-report-det").open = false;
+  } catch (x) { box.replaceChildren(); add(box, "p", x.message, "err"); }
+  btn.disabled = false;
+}
+
+$("#ask").onsubmit = async e => {
+  e.preventDefault();
+  await submitQuestion(e.target.q.value.trim(), false);
+};
+
+$("#extract-facts-btn").onclick = async e => {
+  if (!pid) return;
+  const btn = e.target, box = $("#facts-box");
+  btn.disabled = true; skeleton(box);
+  try {
+    const res = await api(`/projects/${pid}/facts/extract`, null, "POST");
+    await refreshFacts();
+    await refreshMetrics();
+    await confirmPulse(btn, `Extracted ${res.extracted_count} (${res.method})`);
+  } catch (x) { box.replaceChildren(); add(box, "p", x.message, "err"); }
+  btn.disabled = false;
+};
+
+async function refreshFacts(){
+  if (!pid) return;
+  const box = $("#facts-box");
+  try {
+    const facts = await api(`/projects/${pid}/facts`, null, "GET");
+    box.replaceChildren();
+    if (!facts.length){
+      add(box, "p", "No structured facts extracted yet. Click Extract facts now.", "muted");
+      return;
+    }
+    const tbl = add(box, "table", "", "fact-tbl");
+    const hr = add(add(tbl, "thead"), "tr");
+    ["Category","Claim","Evidence Quote","Confidence","Source"].forEach(h => add(hr, "th", h));
+    const tb = add(tbl, "tbody");
+    for (const f of facts){
+      const tr = add(tb, "tr");
+      add(add(tr, "td"), "span", f.category, "badge ok");
+      add(tr, "td", f.claim);
+      add(tr, "td", `"${f.evidence}"`);
+      add(add(tr, "td"), "span", f.evidence_level, "badge " + (f.evidence_level === "high" ? "rich" : "thin"));
+      const tdS = add(tr, "td");
+      link(tdS, f.source_url, f.source_url.length > 34 ? f.source_url.slice(0,34)+"…" : f.source_url);
+    }
+  } catch (x) { box.replaceChildren(); add(box, "p", x.message, "err"); }
+}
+
+async function refreshReviews(){
+  if (!pid) return;
+  const box = $("#reviews-box");
+  try {
+    const r = await api(`/projects/${pid}/reviews/analysis`, null, "GET");
+    box.replaceChildren();
+    if (!r.total_reviews){
+      add(box, "p", r.dataset_note || "No review CSV uploaded yet.", "muted");
+      return;
+    }
+    const sd = r.sentiment_distribution;
+    add(box, "p", `${r.total_reviews} reviews analyzed · avg rating ${r.avg_rating ?? "N/A"} — ${r.dataset_note}`, "muted");
+    for (const [label, key, cls] of [["Positive","positive",""],["Neutral","neutral","neu"],["Negative","negative","neg"]]){
+      const cnt = sd[key] || 0;
+      const pct = Math.round((cnt / r.total_reviews) * 100);
+      const row = add(box, "div", "", "bar-row");
+      add(row, "span", `${label}`);
+      const track = add(row, "div", "", "bar-track");
+      add(track, "div", "", "bar-fill " + cls).style.width = pct + "%";
+      add(row, "span", `${cnt} (${pct}%)`);
+    }
+    if (r.positive_themes.length){
+      add(box, "h3", "Positive themes").style.marginTop = "14px";
+      add(box, "p", r.positive_themes.map(t => `${t.topic} (${t.count})`).join(" · "));
+    }
+    if (r.negative_themes.length){
+      add(box, "h3", "Negative themes / recurring issues").style.marginTop = "12px";
+      add(box, "p", r.negative_themes.map(t => `${t.topic} (${t.count})`).join(" · "));
+    }
+    if (r.common_complaints.length){
+      add(box, "h3", "Representative negative excerpts").style.marginTop = "12px";
+      for (const c of r.common_complaints.slice(0,5)){
+        const card = add(box, "div", "", "finding-card");
+        add(card, "div", `Row #${c.row_index}${c.rating!=null?" · ★"+c.rating:""} · ${(c.topics||[]).join(", ")}`, "proj-meta");
+        add(card, "div", c.excerpt);
+      }
+    }
+    if (r.feature_requests.length){
+      add(box, "h3", "Detected feature requests").style.marginTop = "12px";
+      for (const fr of r.feature_requests.slice(0,5)){
+        const card = add(box, "div", "", "finding-card");
+        add(card, "div", `Row #${fr.row_index}: "${fr.excerpt}"`);
+      }
+    }
+  } catch (x) { box.replaceChildren(); add(box, "p", x.message, "err"); }
+}
+
+$("#refresh-metrics-btn").onclick = () => refreshMetrics();
+
+async function refreshMetrics(){
+  if (!pid) return;
+  const mbox = $("#metrics-box"), abox = $("#activity-box");
+  try {
+    const [m, acts] = await Promise.all([
+      api(`/projects/${pid}/metrics`, null, "GET"),
+      api(`/projects/${pid}/activity?limit=20`, null, "GET"),
+    ]);
+    mbox.replaceChildren();
+    const grid = add(mbox, "div", "", "metrics-grid");
+    for (const [lbl, val] of [
+      ["Questions", m.total_questions],
+      ["Cache Hits", m.cache_hits],
+      ["Hit Rate", Math.round((m.cache_hit_rate||0)*100) + "%"],
+      ["Avg Latency", (m.avg_response_time_ms||0) + " ms"],
+      ["Avg Chunks", m.avg_retrieved_chunks],
+      ["Facts", m.facts_count],
+      ["Reviews", m.reviews_count],
+      ["Failed Jobs", m.failed_jobs],
+      ["Version", "v" + m.research_version],
+      ["Prompt", m.prompt_version],
+    ]){
+      const c = add(grid, "div", "", "metric-card");
+      add(c, "div", String(val), "metric-val");
+      add(c, "div", lbl, "metric-lbl");
+    }
+    abox.replaceChildren();
+    if (!acts.length){ add(abox, "p", "No activity events recorded yet.", "muted"); return; }
+    for (const a of acts){
+      const row = add(abox, "div", "", "finding-card");
+      add(row, "div", `${a.operation.toUpperCase()} · ${a.cache_hit ? "CACHE HIT" : "MISS"} · ${a.latency_ms}ms · ${a.retrieved_chunks} chunks · ${a.model || "n/a"} · ${a.prompt_version || ""}`, "proj-meta");
+      if (a.error) add(row, "div", a.error, "err");
+    }
+  } catch (x) { mbox.replaceChildren(); add(mbox, "p", x.message, "err"); }
+}
+
+(async () => {
+  focusStage(1);
+  await refreshProjects();
+  const last = localStorage.getItem(LAST_PID_KEY);
+  if (last && savedProjects.some(p => p.id === last)){
+    await openProject(last, true);
+  }
+})();
+</script>
+<script>
+{
+const c = document.querySelector("#mesh"), g = c.getContext("2d");
+let w, h, mx = 0, my = 0, tx = 0, ty = 0, force = 0, goal = 0, last = 0;
+function size(){
+  const d = devicePixelRatio || 1; w = innerWidth; h = innerHeight;
+  c.width = w*d; c.height = h*d; g.setTransform(d, 0, 0, d, 0, 0);
+}
+function warp(x, y, t){
+  const a = x + Math.sin(y*.008 + t)*18 + Math.sin((x + y)*.004 - t*.7)*10;
+  const b = y + Math.cos(x*.007 + t*.8)*18 + Math.sin((x - y)*.005 + t*.6)*10;
+  const dx = mx - a, dy = my - b, k = Math.exp(-(dx*dx + dy*dy)/45000)*.6*force;
+  return [a + dx*k, b + dy*k];
+}
+function curve(pts){
+  g.beginPath(); g.moveTo(...pts[0]);
+  for (let i = 1; i < pts.length - 1; i++){
+    const [x, y] = pts[i], [nx, ny] = pts[i+1];
+    g.quadraticCurveTo(x, y, (x + nx)/2, (y + ny)/2);
+  }
+  g.stroke();
+}
+function draw(ms){
+  const ease = 1 - Math.exp(-Math.min(ms - last, 50)/160); last = ms;
+  mx += (tx - mx)*ease; my += (ty - my)*ease; force += (goal - force)*ease;
+  const t = ms/1400;
+  g.clearRect(0, 0, w, h); g.strokeStyle = "rgba(255,255,255,.22)";
+  for (let y = -44; y < h+66; y += 44){ const p = []; for (let x = -55; x < w+66; x += 11) p.push(warp(x, y, t)); curve(p); }
+  for (let x = -44; x < w+66; x += 44){ const p = []; for (let y = -55; y < h+66; y += 11) p.push(warp(x, y, t)); curve(p); }
+  requestAnimationFrame(draw);
+}
+addEventListener("resize", size);
+addEventListener("pointermove", e => {
+  tx = e.clientX; ty = e.clientY;
+  if (force < .01){ mx = tx; my = ty; }
+  goal = 1;
+});
+addEventListener("pointercancel", () => goal = 0);
+document.documentElement.addEventListener("pointerleave", () => goal = 0);
+size(); requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

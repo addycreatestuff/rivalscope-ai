@@ -1,0 +1,7 @@
+.venv/
+.env
+*.db
+__pycache__/
+.vercel/
+marketscout-ai/
+.pytest_cache/

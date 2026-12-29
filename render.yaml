@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: rivalscope-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: LLM_BASE_URL
+        value: https://openrouter.ai/api/v1
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: particle-ai/particle-1:free
+      - key: LLM_FALLBACK_MODELS
+        value: recursive/flint-v1.1:free,google/gemma-4-26b-a4b-it:free,z-ai/glm-5.3:free,openrouter/free
+      - key: CORS_ORIGINS
+        value: "*"

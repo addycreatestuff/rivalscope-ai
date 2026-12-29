@@ -1,0 +1,84 @@
+{
+  "sources": [
+    {
+      "id": "src_codestart_pricing",
+      "label": "CodeStart Pricing",
+      "url": "https://codestart.example/pricing",
+      "source_type": "web",
+      "text": "CodeStart offers a Free starter tier and a Student Pro plan priced at ₹499/month with a 7-day free trial. Annual billing saves 20% at ₹4,790/year. Full refund guaranteed within 14 days if you are not satisfied."
+    },
+    {
+      "id": "src_codestart_features",
+      "label": "CodeStart Features",
+      "url": "https://codestart.example/features",
+      "source_type": "subpage",
+      "text": "CodeStart is built for beginners and college students in India. Key features include weekly live mentor sessions, interactive Python and Java tracks, beginner-focused learning paths, and verified completion certificates."
+    },
+    {
+      "id": "src_algoprep_pricing",
+      "label": "AlgoPrep Pricing",
+      "url": "https://algoprep.example/pricing",
+      "source_type": "web",
+      "text": "AlgoPrep Pro costs ₹2,999/month or ₹24,999/year with no free trial. EMI options are available via HDFC Bank and Axis Bank credit cards. No refunds are offered after 3 days of enrollment."
+    },
+    {
+      "id": "src_algoprep_faq",
+      "label": "AlgoPrep FAQ",
+      "url": "https://algoprep.example/faq",
+      "source_type": "subpage",
+      "text": "Frequently Asked Questions: Does AlgoPrep include 1-on-1 mentorship? Yes, in the Pro plan with 2 mentor calls per month. How do I reach support? Email support responds within 48 business hours."
+    },
+    {
+      "id": "src_devcampus_features",
+      "label": "DevCampus Features",
+      "url": "https://devcampus.example/features",
+      "source_type": "web",
+      "text": "DevCampus offers fast doubt resolution within 2 hours, automated code grading for Python and Java, resume review workshops, and mock technical interviews priced at $15/month."
+    }
+  ],
+  "retrieval_questions": [
+    {"question": "What does CodeStart Student Pro cost per month?", "expected_source_id": "src_codestart_pricing"},
+    {"question": "How long is CodeStart's free trial and refund window?", "expected_source_id": "src_codestart_pricing"},
+    {"question": "Which competitor offers weekly live mentor sessions for beginners?", "expected_source_id": "src_codestart_features"},
+    {"question": "What programming languages are in CodeStart interactive tracks?", "expected_source_id": "src_codestart_features"},
+    {"question": "How much is AlgoPrep Pro monthly and annual billing?", "expected_source_id": "src_algoprep_pricing"},
+    {"question": "Which banks support EMI payments on AlgoPrep?", "expected_source_id": "src_algoprep_pricing"},
+    {"question": "What is AlgoPrep's refund window?", "expected_source_id": "src_algoprep_pricing"},
+    {"question": "How fast does AlgoPrep email support respond?", "expected_source_id": "src_algoprep_faq"},
+    {"question": "Does AlgoPrep offer 1-on-1 mentorship calls?", "expected_source_id": "src_algoprep_faq"},
+    {"question": "Which platform offers mock technical interviews and 2-hour doubt resolution?", "expected_source_id": "src_devcampus_features"}
+  ],
+  "expected_pricing_values": [
+    {"source_id": "src_codestart_pricing", "expected": "₹499/month"},
+    {"source_id": "src_codestart_pricing", "expected": "₹4,790/year"},
+    {"source_id": "src_algoprep_pricing", "expected": "₹2,999/month"},
+    {"source_id": "src_algoprep_pricing", "expected": "₹24,999/year"},
+    {"source_id": "src_devcampus_features", "expected": "$15/month"}
+  ],
+  "expected_feature_keywords": [
+    {"source_id": "src_codestart_features", "category": "feature", "keyword": "mentor"},
+    {"source_id": "src_codestart_features", "category": "target_audience", "keyword": "beginners"},
+    {"source_id": "src_algoprep_pricing", "category": "plan", "keyword": "emi"},
+    {"source_id": "src_algoprep_faq", "category": "faq", "keyword": "support"},
+    {"source_id": "src_devcampus_features", "category": "feature", "keyword": "doubt resolution"}
+  ],
+  "labeled_reviews": [
+    {"text": "Very easy to follow for beginners with clear live mentor sessions.", "rating": 5, "sentiment": "positive", "topic": "usability"},
+    {"text": "Affordable Rs 499/month plan and amazing mentor feedback.", "rating": 5, "sentiment": "positive", "topic": "price"},
+    {"text": "Clean interface, simple onboarding, wish they had dark mode.", "rating": 4, "sentiment": "positive", "topic": "usability"},
+    {"text": "Customer support reply took 5 days when payment failed.", "rating": 2, "sentiment": "negative", "topic": "support"},
+    {"text": "The online code editor crashes during timed tests with errors.", "rating": 1, "sentiment": "negative", "topic": "reliability"},
+    {"text": "Rs 2999/month feels way too expensive and refund is confusing.", "rating": 1, "sentiment": "negative", "topic": "price"},
+    {"text": "Decent problem bank, average overall experience.", "rating": 3, "sentiment": "neutral", "topic": "quality"},
+    {"text": "Quick mentor reply within 2 hours and reliable runner.", "rating": 4, "sentiment": "positive", "topic": "support"},
+    {"text": "Several videos are outdated and missing certificate PDF.", "rating": 2, "sentiment": "negative", "topic": "quality"},
+    {"text": "Merch kit delivery was delayed by 10 days and damaged.", "rating": 2, "sentiment": "negative", "topic": "delivery"}
+  ],
+  "citation_checks": [
+    {"text": "CodeStart costs ₹499/month [1].", "num_sources": 2, "expected_status": "pass"},
+    {"text": "AlgoPrep costs ₹2,999/month [1] and supports HDFC EMI [2].", "num_sources": 2, "expected_status": "pass"},
+    {"text": "Invented claim [9].", "num_sources": 2, "expected_status": "invalid_citations"},
+    {"text": "CodeStart definitely has 10 million daily users.", "num_sources": 2, "expected_status": "missing_citations"},
+    {"text": "Not found in collected sources: exact monthly web traffic is missing.", "num_sources": 2, "expected_status": "limited_evidence"}
+  ]
+}
